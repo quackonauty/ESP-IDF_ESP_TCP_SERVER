@@ -1,0 +1,87 @@
+menu "ESP TCP Server"
+
+    # -------------------------------------------------------------------------
+    # Client Limits
+    # -------------------------------------------------------------------------
+
+    config ESP_TCP_SERVER_MAX_CLIENTS
+        int "Maximum simultaneous clients (hard ceiling)"
+        default 4
+        range 1 16
+        help
+            Compile-time upper bound on simultaneous connections.
+            Sets the size of the internal slot array — increasing this
+            uses more BSS memory even if max_clients in the runtime
+            config is lower.
+            tcp_server_config_t.max_clients must not exceed this value.
+
+    config ESP_TCP_SERVER_MAX_LINE_LEN
+        int "Maximum received line length (bytes)"
+        default 128
+        range 16 1024
+        help
+            Lines longer than this are discarded until the next newline.
+            Sets the stack buffer size inside each client task — keep it
+            reasonable to avoid stack overflow with many concurrent clients.
+
+    # -------------------------------------------------------------------------
+    # TCP Keepalive
+    # -------------------------------------------------------------------------
+
+    config ESP_TCP_SERVER_KEEPALIVE_IDLE
+        int "Keepalive idle time (seconds)"
+        default 5
+        range 1 300
+        help
+            Seconds of inactivity before the first keepalive probe is sent.
+
+    config ESP_TCP_SERVER_KEEPALIVE_INTERVAL
+        int "Keepalive probe interval (seconds)"
+        default 5
+        range 1 60
+        help
+            Seconds between consecutive keepalive probes.
+
+    config ESP_TCP_SERVER_KEEPALIVE_COUNT
+        int "Keepalive probe count"
+        default 3
+        range 1 10
+        help
+            Number of unanswered probes before the connection is dropped.
+
+    # -------------------------------------------------------------------------
+    # Log Level
+    # -------------------------------------------------------------------------
+
+    choice ESP_TCP_SERVER_LOG_LEVEL_CHOICE
+        prompt "Log level"
+        default ESP_TCP_SERVER_LOG_LEVEL_INFO
+        help
+            Component log verbosity. Levels below the selected threshold
+            are stripped at compile time.
+
+        config ESP_TCP_SERVER_LOG_LEVEL_NONE
+            bool "None"
+        config ESP_TCP_SERVER_LOG_LEVEL_ERROR
+            bool "Error"
+        config ESP_TCP_SERVER_LOG_LEVEL_WARN
+            bool "Warn"
+        config ESP_TCP_SERVER_LOG_LEVEL_INFO
+            bool "Info"
+        config ESP_TCP_SERVER_LOG_LEVEL_DEBUG
+            bool "Debug"
+        config ESP_TCP_SERVER_LOG_LEVEL_VERBOSE
+            bool "Verbose"
+
+    endchoice
+
+    config ESP_TCP_SERVER_LOG_LEVEL
+        int
+        default 0 if ESP_TCP_SERVER_LOG_LEVEL_NONE
+        default 1 if ESP_TCP_SERVER_LOG_LEVEL_ERROR
+        default 2 if ESP_TCP_SERVER_LOG_LEVEL_WARN
+        default 3 if ESP_TCP_SERVER_LOG_LEVEL_INFO
+        default 4 if ESP_TCP_SERVER_LOG_LEVEL_DEBUG
+        default 5 if ESP_TCP_SERVER_LOG_LEVEL_VERBOSE
+
+endmenu
